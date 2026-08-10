@@ -12,6 +12,70 @@ updates:
       day: "monday"
       time: "09:00"
       timezone: "Asia/Kolkata"
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 8
+
+    groups:
+      type-definitions:
+        patterns:
+          - "@types/*"
+        update-types:
+          - "minor"
+          - "patch"
+
+      linting-and-types:
+        patterns:
+          - "eslint*"
+          - "typescript"
+          - "@typescript-eslint/*"
+        update-types:
+          - "minor"
+          - "patch"
+
+      nextjs-ecosystem:
+        patterns:
+          - "next"
+          - "react"
+          - "react-dom"
+          - "@types/react*"
+          - "next-auth"
+          - "@auth/*"
+
+      security-and-infra:
+        patterns:
+          - "@upstash/*"
+          - "@arcjet/*"
+          - "mongoose"
+          - "mongodb"
+          - "nodemailer"
+          - "zod"
+
+    labels:
+      - "dependencies"
+      - "automated"
+
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    version-strategy: "fixed"
+    version: "40-character-sha"
+    labels:
+      - "github-actions"
+      - "automated"
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Asia/Kolkata"
 
     # Cap the number of open PRs so your queue doesn't flood
     open-pull-requests-limit: 8

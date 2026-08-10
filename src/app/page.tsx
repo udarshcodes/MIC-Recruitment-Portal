@@ -88,7 +88,10 @@ const CountdownTimer: React.FC<CountdownProps> = ({ targetDate, onExpiry }) => {
   );
 };
 
-function RetroPipe({ height, top, left, isTop }: { height: number; top: string; left: string; isTop: boolean }) {
+import { RetroPipe as SharedRetroPipe } from "@/lib/shared";
+ 
+// Replace all instances of RetroPipe with SharedRetroPipe
+const SharedRetroPipe = ({ height, top, left, isTop }: { height: number; top: string; left: string; isTop: boolean }) => {
   return (
     <div
       className="absolute select-none pointer-events-none z-30 w-[52px] pixelated"
