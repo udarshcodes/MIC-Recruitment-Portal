@@ -8,7 +8,7 @@ import Department from "@/models/Department";
 export async function POST(req: NextRequest) {
   // ── Auth guard ────────────────────────────────────────────────────────────
   const session = await auth();
-  if (!session?.user || (session.user as { role?: string }).role !== "admin") {
+  if (!session?.user || (session.user as { role?: string })).role !== "admin") {
     return NextResponse.json(
       { success: false, error: "Unauthorized." },
       { status: 403 }
@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
   }
 
   try {
-    const applications = await Application.find({ _id: { $in: ids } });
+    const applications = await Application.find({ _id: { $in: ids } }).populate('firstPreference secondPreference');
     if (applications.length === 0) {
       return NextResponse.json(
         { success: false, error: "No matching applications found." },
@@ -39,13 +39,16 @@ export async function POST(req: NextRequest) {
 
     const processedEmails: string[] = [];
 
-    for (const app of applications) {
-      const preference = app.activePreference;
-      const progressKey = preference === "first" ? "firstPrefProgress" : "secondPrefProgress";
-      const deptSlug = preference === "first" ? app.firstPreference : app.secondPreference;
+// Removed as we are now populating the preferences in the Application query
 
-      const department = await Department.findOne({ slug: deptSlug });
-      const progress = preference === "first" ? app.firstPrefProgress : app.secondPrefProgress;
+await Promise.all(applications.map(async (app) => {
+  const preference = app.activePreference;
+  const progressKey = preference === "first" ? "firstPrefProgress" : "secondPrefProgress";
+  const deptSlug = preference === "first" ? app.firstPreference : app.secondPreference;
+
+  const departments = await Department.find({ slug: { $in: applications.map(app => app.firstPreference === 'first' ? app.firstPreference : app.secondPreference) } });
+const department = departments.find(dept => dept.slug === deptSlug);
+  const progress = preference === "first" ? app.firstPrefProgress : app.secondPrefProgress;
 
       const currentStageIdx = progress.stages.findIndex((s) => s.stage === progress.currentStage);
 
@@ -136,9 +139,8 @@ export async function POST(req: NextRequest) {
           }
         }
       }
-
-      app.markModified(progressKey);
-      await app.save();
+app.markModified(progressKey);
+await app.save();
       processedEmails.push(app.userEmail);
 
       // Email update (non-blocking background task) only on advance
